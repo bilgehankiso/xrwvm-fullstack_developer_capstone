@@ -1,132 +1,79 @@
-# Cars Dealership - Full Stack Capstone Project
+# Cars Dealership Capstone
 
-## Project Name: Cars Dealership Web Application
+## Project Overview
 
-A full-stack web application for **Cars Dealership**, a national car retailer in the U.S. This application allows users to:
-- Browse dealership branches across the United States
-- View customer reviews for specific dealerships
-- Submit reviews for dealerships (when logged in)
-- Analyze sentiment of reviews using IBM Watson NLP
+A coursework prototype for browsing dealerships and submitting dealership reviews. The repository contains a
+Django web/API backend, a Node/Mongoose dealership-and-review service, and a small Flask sentiment endpoint.
 
-## Tech Stack
+## Features and Flow
 
-### Frontend
-- **React.js** - Component-based UI framework
-- **HTML5 / CSS3** - Responsive static pages
-- **Bootstrap** - Styling and responsive layout
+- Django serves the home/about/contact pages and exposes dealer, car, review, registration, login, and logout
+  routes under `/djangoapp/`.
+- Django requests dealership/review data from the Node service and sends review text to the sentiment service.
+- The Node service exposes dealer/review routes and uses Mongoose; JSON seed/data files are also tracked.
+- The Flask sentiment endpoint classifies a review using a small built-in positive/negative word list.
 
-### Backend
-- **Django** - Main web framework (Python)
-- **Django REST Framework** - RESTful API endpoints
-- **SQLite** - Primary database for car makes/models and user data
+## Technology Stack
 
-### Microservices
-- **Node.js + Express + MongoDB** - Dealer and Review microservice
-- **Flask + IBM Watson NLP** - Sentiment analysis microservice
+- Python and Django; root `requirements.txt` declares Django `>=5.2,<6.1`, `django-cors-headers`, and requests.
+- Node.js, Express-style routes, and Mongoose are used in `server/database/app.js`; no Node package manifest is
+  included.
+- Flask and Flask-CORS are imported by the sentiment service, but no service-specific dependency file is present.
+- The checked-in Django settings configure the local application database; no deployment database settings are
+  documented.
 
-### DevOps & Deployment
-- **Docker** - Containerization of all services
-- **Docker Compose** - Local multi-container orchestration
-- **Kubernetes** - Container orchestration (IBM Cloud)
-- **IBM Cloud Code Engine** - Serverless deployment
-- **GitHub Actions** - CI/CD pipeline
+## Repository Structure
 
-## Project Structure
+- `server/manage.py` and `server/carsDealership/`: Django project and settings.
+- `server/djangoapp/`: Django views, routes, models, and service-request helpers.
+- `server/database/`: Node service and JSON data files.
+- `functions/sentiment-analyzer/app.py`: Flask sentiment route.
+- `server/frontend/`: partial frontend source and static About/Contact pages; no frontend package manifest.
+- `screenshots/`, `submission/`, and `submission_guide.md`: project evidence and coursework material.
 
-```
-xrwvm-fullstack_developer_capstone/
-├── server/                          # Django backend
-│   ├── djangoapp/                   # Main Django app
-│   │   ├── models.py                # CarMake, CarModel models
-│   │   ├── views.py                 # All view functions
-│   │   ├── urls.py                  # URL routing
-│   │   └── restapis.py              # External API calls
-│   ├── frontend/                    # React frontend
-│   │   ├── src/
-│   │   │   └── components/
-│   │   │       ├── Register/        # User registration
-│   │   │       ├── Login/           # User login
-│   │   │       ├── Dealers/         # Dealer listing
-│   │   │       └── Dealer/          # Dealer detail & reviews
-│   │   └── static/                  # Static HTML pages
-│   │       ├── About.html
-│   │       └── Contact.html
-│   └── database/                    # SQLite database files
-├── functions/                       # IBM Cloud Functions
-│   └── sentiment-analyzer/          # Flask sentiment service
-└── .github/
-    └── workflows/                   # GitHub Actions CI/CD
-```
+## Setup and Run
 
-## Features
+For the Django service, install Python and the root dependencies, then run:
 
-1. **Dealer Listings** - View all dealerships with state filtering
-2. **Dealer Reviews** - Read reviews with sentiment analysis badges
-3. **User Authentication** - Register, Login, Logout
-4. **Review Submission** - Authenticated users can post reviews
-5. **Sentiment Analysis** - Automatic review sentiment scoring
-6. **Admin Panel** - Django admin for managing car inventory
-
-## Installation & Setup
-
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- MongoDB
-- Docker & Docker Compose
-
-### Local Development
-
-```bash
-# Clone the repository
-git clone https://github.com/bilgehankiso/xrwvm-fullstack_developer_capstone.git
-cd xrwvm-fullstack_developer_capstone
-
-# Install Python dependencies
-pip install -r requirements.txt
-
-# Run Django server
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 cd server
 python manage.py migrate
 python manage.py runserver
-
-# In another terminal, run Node.js microservice
-cd server/database
-node app.js
-
-# In another terminal, run sentiment analyzer
-cd functions/sentiment-analyzer
-pip install -r requirements.txt
-python app.py
 ```
 
-## API Endpoints
+The Django service calls the Node and sentiment services through URLs in `server/djangoapp/restapis.py`.
+Those services need their own runtime dependencies and compatible local URLs; the repository does not provide
+package manifests for them. No single command starts the complete system.
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/djangoapp/get_dealers` | GET | Get all dealers |
-| `/djangoapp/get_dealers/{state}` | GET | Get dealers by state |
-| `/djangoapp/dealer/{id}` | GET | Get dealer by ID |
-| `/djangoapp/reviews/dealer/{id}` | GET | Get dealer reviews |
-| `/djangoapp/add_review` | POST | Submit a review |
-| `/djangoapp/login` | POST | User login |
-| `/djangoapp/logout` | GET | User logout |
-| `/djangoapp/register` | POST | User registration |
-| `/djangoapp/get_cars` | GET | Get all car makes/models |
+## Architecture and Integrations
 
-## Deployment
+The browser-facing Django layer orchestrates HTTP requests to the Node data service and sentiment endpoint.
+The Node service uses Mongoose; the Flask route is `GET /analyze/<text>` and returns a JSON sentiment label.
+The sentiment implementation is keyword-based, not an IBM Watson model. No complete React application or
+deployment definition is present in the tracked source.
 
-The application is deployed on **IBM Cloud Code Engine**:
-- **Frontend + Django**: https://cars-dealership.example.com
-- **Node.js Microservice**: Internal service
-- **Sentiment Analyzer**: Internal service
+## API Routes
 
-## Author
+| Method | Django path |
+| :--- | :--- |
+| GET | `/djangoapp/get_dealers`, `/djangoapp/get_dealers/<state>` |
+| GET | `/djangoapp/dealer/<dealer_id>`, `/djangoapp/reviews/dealer/<dealer_id>`, `/djangoapp/get_cars` |
+| POST | `/djangoapp/register`, `/djangoapp/login`, `/djangoapp/add_review` |
+| GET | `/djangoapp/logout` |
 
-**Bilgehan Kışo**  
-Full-Stack Developer  
-IBM Full-Stack Development Professional Certificate - Capstone Project
+## Roadmap and Known Limitations
 
-## License
+- The Node and Flask services lack dependency manifests, making their setup non-reproducible from this repository
+  alone.
+- `server/frontend/` is partial source, not a complete frontend build.
+- The CI workflow's test command is commented out; it does not establish application test coverage.
+- The checked-in sentiment classifier uses a short word list and is only a demonstration.
 
-This project is licensed under the Apache 2.0 License.
+## Verification Required
+
+Confirm service endpoint URLs, MongoDB configuration, Django database settings, and Firebase/IBM Cloud or other
+deployment details before attempting a full local or production deployment. No `LICENSE` file was found in the
+repository.
